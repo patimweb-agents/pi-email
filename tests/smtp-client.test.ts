@@ -107,6 +107,64 @@ describe("sendEmail", () => {
     assert.deepStrictEqual(mailArg.from, { name: "Sender", address: "sender@example.com" });
   });
 
+  it("uses the configured smtp.from when the per-call from is omitted", async () => {
+    mockSendMail.mock.resetCalls();
+
+    const separateIdentity: EmailConfig = {
+      ...config,
+      smtp: { ...config.smtp, from: "mailbox@example.com" },
+    };
+
+    await sendEmail(separateIdentity, {
+      to: "recipient@example.com",
+      subject: "Hi",
+      body: "Hello",
+    });
+
+    const mailArg = mockSendMail.mock.calls[0].arguments[0];
+    assert.deepStrictEqual(mailArg.from, {
+      name: "Sender",
+      address: "mailbox@example.com",
+    });
+  });
+
+  it("prefers the per-call from over the configured smtp.from", async () => {
+    mockSendMail.mock.resetCalls();
+
+    const separateIdentity: EmailConfig = {
+      ...config,
+      smtp: { ...config.smtp, from: "mailbox@example.com" },
+    };
+
+    await sendEmail(separateIdentity, {
+      from: "alias@example.com",
+      to: "recipient@example.com",
+      subject: "Hi",
+      body: "Hello",
+    });
+
+    const mailArg = mockSendMail.mock.calls[0].arguments[0];
+    assert.deepStrictEqual(mailArg.from, { name: "Sender", address: "alias@example.com" });
+  });
+
+  it("puts the configured sender in the MAIL FROM envelope", async () => {
+    mockSendMail.mock.resetCalls();
+
+    const separateIdentity: EmailConfig = {
+      ...config,
+      smtp: { ...config.smtp, user: "shortuser", from: "mailbox@example.com" },
+    };
+
+    await sendEmail(separateIdentity, {
+      to: "recipient@example.com",
+      subject: "Hi",
+      body: "Hello",
+    });
+
+    const sendMailArg = mockSendMail.mock.calls[1].arguments[0];
+    assert.strictEqual(sendMailArg.envelope.from, "mailbox@example.com");
+  });
+
   it("rejects CR/LF in from and fromName", async () => {
     mockSendMail.mock.resetCalls();
 

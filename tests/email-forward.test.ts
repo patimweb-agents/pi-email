@@ -39,7 +39,10 @@ before(async () => {
   });
 
   mock.module("../src/delivery.ts", {
-    namedExports: { deliverEmail: mockDeliverEmail },
+    namedExports: {
+      deliverEmail: mockDeliverEmail,
+      senderAddress: (config: any) => config.smtp.from || config.smtp.user,
+    },
   });
 
   mock.module("../src/config.ts", {

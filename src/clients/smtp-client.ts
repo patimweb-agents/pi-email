@@ -130,6 +130,7 @@ function assertSingleLine(value: string | undefined, field: string): void {
 function buildMailOptions(
   config: EmailConfig,
   params: SendParams | SendOptions,
+  from: string,
 ): Record<string, unknown> {
   for (const attachmentPath of params.attachmentPaths || []) {
     assertSafeAttachment(attachmentPath);
@@ -146,8 +147,8 @@ function buildMailOptions(
     // Object form so nodemailer does the quoting and RFC 2047 encoding.
     // The old template string broke on display names containing a quote.
     from: {
-      name: params.fromName || config.fromName || config.smtp.user,
-      address: params.from || config.smtp.user,
+      name: params.fromName || config.fromName || from,
+      address: from,
     },
     to: params.to,
     subject: params.subject,
@@ -195,7 +196,8 @@ export async function composeMessage(
   params: SendParams | SendOptions,
   options: { keepBcc?: boolean } = {},
 ): Promise<ComposedMessage> {
-  const mailOptions = buildMailOptions(config, params);
+  const from = params.from || config.smtp.from || config.smtp.user;
+  const mailOptions = buildMailOptions(config, params, from);
   if (options.keepBcc) mailOptions.keepBcc = true;
 
   // newline "windows" gives CRLF line endings, which SMTP, IMAP APPEND and
@@ -208,7 +210,9 @@ export async function composeMessage(
   const built: any = await composer.sendMail(mailOptions as any);
   return {
     raw: built?.message ?? Buffer.alloc(0),
-    envelope: built?.envelope,
+    // MAIL FROM must be the sender the domain's SPF/DKIM sign for -- the login
+    // username can be bare (e.g. "user") while the mailbox is "user@example.com".
+    envelope: { from, to: built?.envelope?.to },
     messageId: built?.messageId || "",
   };
 }

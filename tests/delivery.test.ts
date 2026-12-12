@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 
 let deliverEmail: any;
 let savesSentCopyServerSide: any;
+let senderAddress: any;
 let mockSendEmail: any;
 let mockAppendToSent: any;
 
@@ -35,7 +36,7 @@ before(async () => {
     namedExports: { appendToSent: mockAppendToSent },
   });
 
-  ({ deliverEmail, savesSentCopyServerSide } = await import("../src/delivery.ts"));
+  ({ deliverEmail, savesSentCopyServerSide, senderAddress } = await import("../src/delivery.ts"));
 });
 
 describe("savesSentCopyServerSide", () => {
@@ -51,6 +52,24 @@ describe("savesSentCopyServerSide", () => {
     assert.strictEqual(
       savesSentCopyServerSide(baseConfig({ smtp: { host: "smtp.example.com" } })),
       false,
+    );
+  });
+});
+
+describe("senderAddress", () => {
+  const base = {
+    imap: { host: "imap.example.com", port: 993, tls: true, user: "u", password: "p" },
+    smtp: { host: "smtp.example.com", port: 587, secure: false, user: "shortuser", password: "p" },
+  };
+
+  it("falls back to the SMTP login when smtp.from is unset", () => {
+    assert.strictEqual(senderAddress(base as any), "shortuser");
+  });
+
+  it("prefers the configured sender address", () => {
+    assert.strictEqual(
+      senderAddress({ ...base, smtp: { ...base.smtp, from: "mailbox@example.com" } } as any),
+      "mailbox@example.com",
     );
   });
 });

@@ -32,6 +32,15 @@ export function savesSentCopyServerSide(config: EmailConfig): boolean {
   return SERVER_SIDE_SENT_HOSTS.some((pattern) => pattern.test(host));
 }
 
+/**
+ * The profile's sender address: the configured From when set (accounts whose
+ * SMTP server authenticates a short username but signs for a full mailbox),
+ * else the login.
+ */
+export function senderAddress(config: EmailConfig): string {
+  return config.smtp.from || config.smtp.user;
+}
+
 export interface DeliveryResult {
   readonly result: SendResult;
   readonly sentCopy: SentCopyStatus;

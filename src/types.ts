@@ -27,6 +27,13 @@ export interface SmtpConfig {
   readonly secure: boolean;
   readonly user: string;
   readonly password: string;
+  /**
+   * Sender address (From / envelope MAIL FROM) when it differs from the
+   * login. Some SMTP servers authenticate only a short username (e.g. "user")
+   * while the domain's SPF/DKIM records sign for the full mailbox ("user@example.com").
+   * When omitted, `user` is used for both, as before.
+   */
+  readonly from?: string;
   readonly tls?: {
     rejectUnauthorized: boolean;
   };
@@ -180,6 +187,7 @@ export interface SetupParams {
   smtpSecure: boolean;
   smtpUser: string;
   smtpPassword: string;
+  smtpFrom?: string;
   smtpRejectUnauthorized?: boolean;
   fromName?: string;
   appendToSent?: boolean;

@@ -10,6 +10,7 @@
 import { Type } from "typebox";
 import type { MessageUid } from "../types.ts";
 import { appendDraftMessage, readEmail } from "../clients/mail.ts";
+import { senderAddress } from "../delivery.ts";
 import { resolveConfig } from "../config.ts";
 import { buildReferences, buildReplyRecipients } from "../reply.ts";
 
@@ -106,14 +107,14 @@ export const EmailDraftReplyTool = {
 
     const { to, cc } = buildReplyRecipients(
       parsed,
-      config.smtp.user,
+      senderAddress(config),
       params.replyAll === true,
     );
 
     const subject = ensureReplySubject(parsed.subject || "(no subject)");
     const from = config.fromName
-      ? `${config.fromName} <${config.smtp.user}>`
-      : config.smtp.user;
+      ? `${config.fromName} <${senderAddress(config)}>`
+      : senderAddress(config);
 
     const eml = buildDraftEml({
       from,

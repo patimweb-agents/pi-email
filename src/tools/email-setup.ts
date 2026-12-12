@@ -64,6 +64,15 @@ export const EmailSetupTool = {
         description: "Whether to validate the SMTP server TLS certificate. Set to false for ProtonMail Bridge.",
       }),
     ),
+    smtpFrom: Type.Optional(
+      Type.String({
+        description:
+          "Sender email address (From / MAIL FROM) when it differs from the SMTP login. " +
+          "Use for accounts whose server only authenticates a short username (e.g. 'user') " +
+          "while the domain's SPF/DKIM sign for the full mailbox (e.g. 'user@example.com'). " +
+          "Defaults to smtpUser when omitted.",
+      }),
+    ),
     fromName: Type.Optional(
       Type.String({ description: "Display name for outgoing emails" }),
     ),
@@ -99,6 +108,7 @@ export const EmailSetupTool = {
         secure: params.smtpSecure,
         user: params.smtpUser,
         password: params.smtpPassword,
+        ...(params.smtpFrom && { from: params.smtpFrom }),
         ...(params.smtpRejectUnauthorized !== undefined && {
           tls: { rejectUnauthorized: params.smtpRejectUnauthorized }
         })

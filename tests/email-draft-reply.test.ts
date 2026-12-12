@@ -28,7 +28,11 @@ before(async () => {
   mockAppendDraftMessage = mock.fn(() => Promise.resolve(undefined));
 
   mock.module("../src/clients/imap-client.ts", {
-    namedExports: { readEmail: mockReadEmail, appendDraftMessage: mockAppendDraftMessage },
+    namedExports: {
+      readEmail: mockReadEmail,
+      appendDraftMessage: mockAppendDraftMessage,
+      appendToSent: mock.fn(async () => "Sent"),
+    },
   });
 
   mock.module("../src/config.ts", {

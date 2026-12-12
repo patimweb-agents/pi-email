@@ -9,7 +9,7 @@
 import { Type } from "typebox";
 import type { MessageUid } from "../types.ts";
 import { readEmail, setFlags } from "../clients/mail.ts";
-import { deliverEmail } from "../delivery.ts";
+import { deliverEmail, senderAddress } from "../delivery.ts";
 import { resolveConfig } from "../config.ts";
 import { formatSentCopy } from "../formatting/formatters.ts";
 import { buildReferences, buildReplyRecipients } from "../reply.ts";
@@ -69,7 +69,7 @@ export const EmailReplyTool = {
 
     const { to, cc } = buildReplyRecipients(
       parsed,
-      config.smtp.user,
+      senderAddress(config),
       params.replyAll === true,
     );
 
